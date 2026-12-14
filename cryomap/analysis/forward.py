@@ -1,5 +1,4 @@
-"""Density maps along a trajectory, as an MDAnalysis analysis.
-"""
+"""Density maps along a trajectory, as an MDAnalysis analysis."""
 
 from __future__ import annotations
 
