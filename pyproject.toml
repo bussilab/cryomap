@@ -1,0 +1,123 @@
+[build-system]
+requires = [
+  "setuptools >=77",
+  "versioningit",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryomap"
+description = "A toolkit for integrative modelling of cryo-EM maps and MD simulations"
+license = "MIT"
+license-files = ["LICENSE", "AUTHORS.md"]
+
+authors = [
+    {name = "Olivier Languin-Cattoën"},
+]
+maintainers = [
+    {name = "Olivier Languin-Cattoën"},
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "MDAnalysis>=2.8.0",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "array-api-compat>=1.11.2",
+    "gemmi>=0.6",
+    "GridDataFormats>=1.0",
+    "matplotlib>=3.8",
+]
+keywords = [
+    "molecular simulations",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+]
+dynamic = [
+    "version",
+]
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.1",
+]
+jax = [
+    "jax>=0.4.32",
+]
+cupy = [
+    "cupy>=13.0",
+]
+test = [
+    "pytest>=8.0",
+    "pytest-xdist>=3.5",
+    "pytest-cov>=4.1",
+]
+validation = [
+    "torch>=2.1",
+    "biopython",
+    "mrcfile",
+]
+doc = [
+    "sphinx",
+    "mdanalysis-sphinx-theme>=1.0.1",
+]
+
+[project.urls]
+source = "https://github.com/bussilab/cryomap"
+# documentation = "https://cryomap.readthedocs.io"
+
+[tool.setuptools.packages.find]
+include = ["cryomap"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = [
+    "cryomap/tests",
+]
+markers = [
+    "validation: compares with external references (run with --validation)",
+]
+
+[tool.ruff]
+line-length = 88
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+# Lazy annotations (no quoted forward references); drop with Python >= 3.14
+required-imports = ["from __future__ import annotations"]
+
+[tool.versioningit]
+default-version = "0+unknown"
+
+[tool.versioningit.vcs]
+method = "git"
+default-tag = "0.0.0"
+# the below line expects tags to look like '1.0.2'.
+# if prefixing with a v, e.g. 'v1.0.2', change it to ["v*"]
+match = ["*"]
+
+[tool.versioningit.format]
+distance = "{base_version}+{distance}.{vcs}{rev}"
+dirty = "{base_version}+{distance}.{vcs}{rev}.dirty"
+distance-dirty = "{base_version}+{distance}.{vcs}{rev}.dirty"
+
+[tool.coverage.run]
+omit = [
+    # Omit the tests
+    "*/tests/*",
+]
+
+[tool.coverage.report]
+exclude_also = [
+    "if TYPE_CHECKING:",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

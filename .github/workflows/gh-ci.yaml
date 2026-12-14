@@ -1,0 +1,78 @@
+name: GH Actions CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    # Weekly tests at midnight on Sundays (runs on the default branch)
+    - cron: "0 0 * * 0"
+
+concurrency:
+  # Only cancel CI within the same PR or on merge to main
+  group: ${{ github.ref }}-${{ github.head_ref }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  main-tests:
+    if: "github.repository == 'bussilab/cryomap'"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macOS-latest, windows-latest]
+        mdanalysis-version: ["latest", "develop"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and test dependencies
+        run: uv sync --extra test
+
+      - name: Install MDAnalysis develop
+        if: matrix.mdanalysis-version == 'develop'
+        run: uv pip install "MDAnalysis @ git+https://github.com/MDAnalysis/mdanalysis@develop#subdirectory=package"
+
+      - name: Run tests
+        run: uv run --no-sync pytest -n 2 -v --cov=cryomap --cov-report=xml --color=yes
+
+      - name: codecov
+        # Disabled for now; to enable, set a CODECOV_TOKEN secret and use
+        # `if: github.event_name != 'schedule'`
+        if: false
+        uses: codecov/codecov-action@v7
+        with:
+          files: coverage.xml
+          name: codecov-${{ matrix.os }}-py${{ matrix.python-version }}
+          verbose: true
+          # Set a CODECOV_TOKEN secret in the repository settings
+          token: ${{ secrets.CODECOV_TOKEN }}
+          # Forks can't access the token: set to false if they need to run CI
+          fail_ci_if_error: true
+
+  lint:
+    if: "github.repository == 'bussilab/cryomap'"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uvx ruff check
+      - run: uvx ruff format --check
+
+  pypi_check:
+    if: "github.repository == 'bussilab/cryomap'"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # versioningit needs the tags
+      - uses: astral-sh/setup-uv@v7
+      - run: uv build --sdist
+      - run: uvx twine check dist/*
